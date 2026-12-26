@@ -1,10 +1,15 @@
 #include <android/log.h>
 #include <android/sensor.h>
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
+#include <linux/input.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
@@ -15,7 +20,8 @@ const char kPackageName[] = "xiaomi-keyboard";
 
 // Device path
 #define NANODEV_PATH "/dev/nanodev0"
-#define EVENT_PATH "/dev/input/event12"
+#define INPUT_DIR "/dev/input"
+#define KEYBOARD_NAME "Xiaomi Keyboard"
 
 // logging
 #define TAG "xiaomi-keyboard"
@@ -57,6 +63,36 @@ static const float angle_sin[] = {
 
 // Nanodev file
 int fd;
+
+// The event number depends on the probe order, so look the keyboard up by name
+bool keyboard_present() {
+    static char path[PATH_MAX] = "";
+    if (path[0] != '\0' && access(path, F_OK) == 0)
+        return true;
+    path[0] = '\0';
+
+    DIR *dir = opendir(INPUT_DIR);
+    if (!dir)
+        return false;
+
+    struct dirent *entry;
+    while (path[0] == '\0' && (entry = readdir(dir)) != NULL) {
+        if (strncmp(entry->d_name, "event", 5) != 0)
+            continue;
+        char node[PATH_MAX];
+        snprintf(node, sizeof(node), INPUT_DIR "/%s", entry->d_name);
+        int event_fd = open(node, O_RDONLY | O_CLOEXEC);
+        if (event_fd < 0)
+            continue;
+        char name[256] = "";
+        if (ioctl(event_fd, EVIOCGNAME(sizeof(name) - 1), name) > 0 &&
+            strcmp(name, KEYBOARD_NAME) == 0)
+            strcpy(path, node);
+        close(event_fd);
+    }
+    closedir(dir);
+    return path[0] != '\0';
+}
 
 // Global variables to hold pad the accelerometer data
 float padX = 0.0f;
@@ -240,7 +276,7 @@ void acc_handle(char *buffer) {
 void *acc_thread_func(void *arg) {
     while (1) {
         // Check if the event file exists
-        if (access(EVENT_PATH, F_OK) != -1 || !kb_status) {
+        if (keyboard_present() || !kb_status) {
             pthread_mutex_lock(&acc_mutex);
             while (acc_paused) {
                 // Wait for the condition signal to resume
@@ -277,7 +313,7 @@ int main() {
     }
 
     // Check current kb status
-    if (access(EVENT_PATH, F_OK) == -1)
+    if (!keyboard_present())
         kb_status = false;
 
     // Create the accelerometer thread
