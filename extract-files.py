@@ -65,11 +65,24 @@ blob_fixups: blob_fixups_user_type = {
 
     "vendor/lib/hw/audio.primary.kona.so": blob_fixup()
         .replace_needed("libaudioroute.so", "libaudioroute-v34.so"),
+
+    (
+        "vendor/lib64/com.qti.feature2.anchorsync.so",
+        "vendor/lib64/libcvp2.so",
+        "vendor/lib64/libcvpcpuRev_skel.so",
+        "vendor/lib64/libmialgoengine.so",
+        "vendor/lib64/libmi_supernight_raw.so",
+        "vendor/lib64/librawnrv2_shared.so",
+    ): blob_fixup()
+        .replace_needed("libion.so", "libion_heaps.so"),
+
+    "vendor/lib64/sensors.ssc.so": blob_fixup()
+        .sig_replace("f4 03 00 aa 15 01 80 52", "f4 03 00 aa 35 00 80 52"),
 }  # fmt: skip
 
 namespace_imports = [
   'hardware/qcom-caf/common/libqti-perfd-client',
-  'hardware/qcom-caf/sm8250',
+  'hardware/qcom-caf/sm8250-6.12',
   'vendor/qcom/opensource/display',
   'vendor/xiaomi/sm8250-common',
 ]

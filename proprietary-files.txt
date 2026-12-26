@@ -301,12 +301,6 @@ vendor/etc/camera/xiaomiSceneDetection.xml
 # Camera firmware
 vendor/firmware/CAMERA_ICP.elf
 
-# Charger (HVDCP)
-vendor/bin/hvdcp_opti
-vendor/bin/init.qti.chg_policy.sh
-vendor/etc/init/vendor.qti.hardware.charger_monitor@1.0-service.rc
-vendor/etc/charger_fstab.qti
-
 # Charger (Mi Turbo Charge)
 vendor/bin/batterysecret
 vendor/etc/init/init.batterysecret.rc
@@ -339,7 +333,6 @@ vendor/firmware/ipa_uc.b01
 vendor/firmware/ipa_uc.b02
 vendor/firmware/ipa_uc.elf
 vendor/firmware/ipa_uc.mdt
-
 
 # Sensor calibrate
 vendor/bin/hw/vendor.qti.hardware.sensorscalibrate@1.0-service
@@ -458,3 +451,9 @@ vendor/etc/thermal-video.conf
 vendor/etc/thermal-videochat.conf
 vendor/etc/thermal-yuanshen.conf
 vendor/etc/thermald-devices.conf
+
+# Touchscreen firmware - from the ihex files of the 4.19 nt36532 driver
+vendor/firmware/novatek_nt36532_m82_fw_csot.bin|7bc4679b0df5c6640a34e1b1e1a662e37f527432
+vendor/firmware/novatek_nt36532_m82_fw_tm.bin|f73ce860b22e0e56a286cf91701089e9ebc49bc0
+vendor/firmware/novatek_nt36532_m82_mp_csot.bin|4442af67b204828ea51af92c5c2c91e2da712098
+vendor/firmware/novatek_nt36532_m82_mp_tm.bin|46e8cee228fa8665f15e1a1c36deff76623d123f
