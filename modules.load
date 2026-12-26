@@ -17,6 +17,7 @@ sg.ko
 msm_gpi.ko
 spi-msm-geni.ko
 panel_event_notifier.ko
+mi_thermal_message.ko
 nu1665.ko
 xiaomi_touch.ko
 nt36532.ko
