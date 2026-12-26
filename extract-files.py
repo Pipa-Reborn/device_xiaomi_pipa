@@ -81,6 +81,7 @@ blob_fixups: blob_fixups_user_type = {
 }  # fmt: skip
 
 namespace_imports = [
+  'device/xiaomi/sm8250-common',
   'hardware/qcom-caf/common/libqti-perfd-client',
   'hardware/qcom-caf/sm8250-6.12',
   'vendor/qcom/opensource/display',
