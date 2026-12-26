@@ -1,0 +1,31 @@
+From c61bfba875281c7a81fb69c07f851f1f85cace3b Mon Sep 17 00:00:00 2001
+From: MufasaXz <sudeepyadav7272@gmail.com>
+Date: Sat, 26 Dec 2026 02:58:17 +0000
+Subject: [PATCH] qcom: Use the thermal netlink framework on 6.12 and 6.18
+
+These kernels no longer send thermal uevents by default, so the thermal
+HAL never sees a trip on legacy platforms.
+
+Change-Id: Id0f55a06bdf02e69a758602730f9c83baaa54d95
+---
+ BoardConfigQcom.mk | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/BoardConfigQcom.mk b/BoardConfigQcom.mk
+index e425198..d3aad6c 100644
+--- a/BoardConfigQcom.mk
++++ b/BoardConfigQcom.mk
+@@ -50,8 +50,10 @@ BOARD_USES_ADRENO := true
+ 
+ # Disable thermal HAL netlink framework on UM platforms that do not support it
+ ifneq ($(filter $(LEGACY_UM_PLATFORMS),$(TARGET_BOARD_PLATFORM)),)
++ifeq ($(filter 6.12 6.18,$(TARGET_KERNEL_VERSION)),)
+     $(call soong_config_set,qti_thermal,netlink,false)
+ endif
++endif
+ 
+ # Configure audio HAL features
+ ifeq ($(AUDIO_FEATURE_ENABLED_CIRRUS_CALIBRATION_RESISTANCE),true)
+-- 
+2.43.0
+

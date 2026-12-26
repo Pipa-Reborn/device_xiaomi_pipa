@@ -217,6 +217,7 @@ for p in \
     "vendor/lineage:kernel-source-dir-dep-root" \
     "hardware/qcom-caf/common:gki-rmnet-data" \
     "hardware/qcom-caf/common:kona-6.18-hals" \
+    "hardware/qcom-caf/common:thermal-netlink" \
     "frameworks/av:c2-dmabuf-system-secure" \
     "frameworks/av:c2-store-mapper" \
     "system/vold:f2fs-quota"; do
