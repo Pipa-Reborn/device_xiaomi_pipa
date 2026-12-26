@@ -1,0 +1,51 @@
+From cfb15de34cf64c7c4f5f22793d967d7eff0ffb56 Mon Sep 17 00:00:00 2001
+From: Jis G Jacob <studiokeys@blissroms.org>
+Date: Wed, 02 Dec 2026 09:30:35 +0530
+Subject: [PATCH] soong: Track kernel header deps from the real kernel source dir
+
+Kleaf targets keep TARGET_KERNEL_SOURCE relative to the platform kernel
+tree, so dep_root never existed and uapi header changes were missed.
+
+Assisted-by: LLM
+Change-Id: If7fa94062844a7f993795770eed95da4c3d8f535
+Signed-off-by: Jis G Jacob <studiokeys@blissroms.org>
+---
+
+diff --git a/build/soong/Android.bp b/build/soong/Android.bp
+index 6e293d4..6fe711d 100644
+--- a/build/soong/Android.bp
++++ b/build/soong/Android.bp
+@@ -45,7 +45,7 @@
+     ],
+ 
+     // Sources for dependency tracking
+-    dep_root: "$(TARGET_KERNEL_SOURCE)",
++    dep_root: "$(KERNEL_SOURCE_DIR)",
+     dep_files: [
+         "Makefile",
+         "include/**/*",
+diff --git a/config/BoardConfigKernel.mk b/config/BoardConfigKernel.mk
+index e2b61c7..266f7a3 100644
+--- a/config/BoardConfigKernel.mk
++++ b/config/BoardConfigKernel.mk
+@@ -205,6 +205,8 @@
+     KERNEL_BUILD_OUT_PREFIX := $(BUILD_TOP)/
+ endif
+ 
++KERNEL_SOURCE_DIR := $(TARGET_KERNEL_SOURCE)
+ ifneq ($(TARGET_KERNEL_PLATFORM_TARGET),)
+ KERNEL_PATH := $(abspath $(BUILD_TOP)/kernel/platform/kernel-$(TARGET_KERNEL_VERSION))
++KERNEL_SOURCE_DIR := kernel/platform/kernel-$(TARGET_KERNEL_VERSION)/$(TARGET_KERNEL_SOURCE)
+ endif
+diff --git a/config/BoardConfigSoong.mk b/config/BoardConfigSoong.mk
+index f646306..896c305 100644
+--- a/config/BoardConfigSoong.mk
++++ b/config/BoardConfigSoong.mk
+@@ -8,6 +8,7 @@
+     KERNEL_MAKE_CMD \
+     KERNEL_MAKE_FLAGS \
+     KERNEL_PATH \
++    KERNEL_SOURCE_DIR \
+     PATH_OVERRIDE_SOONG \
+     TARGET_KERNEL_CONFIG \
+     TARGET_KERNEL_SOURCE \

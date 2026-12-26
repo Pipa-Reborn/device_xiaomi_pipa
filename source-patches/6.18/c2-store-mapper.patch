@@ -1,0 +1,28 @@
+From 5f16f0bacc3c67830054c0ce2b403309e014525f Mon Sep 17 00:00:00 2001
+From: Jis G Jacob <studiokeys@blissroms.org>
+Date: Fri, 04 Dec 2026 07:32:38 +0530
+Subject: [PATCH] codec2: vndk: Keep the default dmabuf mapping for stores without it
+
+Component stores that only declare C2StoreIonUsageInfo, such as the
+legacy QTI store, report C2_BAD_INDEX for the dmabuf usage fields
+while querySupportedValues_sm itself succeeds. Installing the store
+mapper then fails every linear allocation with C2_BAD_INDEX, so only
+use it when the store knows the parameter.
+
+Change-Id: I172205e344676a0485df530e27007bcaa8b98842
+Signed-off-by: Jis G Jacob <studiokeys@blissroms.org>
+---
+
+diff --git a/media/codec2/vndk/C2Store.cpp b/media/codec2/vndk/C2Store.cpp
+index bd4b935..85f7a31 100644
+--- a/media/codec2/vndk/C2Store.cpp
++++ b/media/codec2/vndk/C2Store.cpp
+@@ -321,7 +321,7 @@
+                     C2ParamField::Make(*usageInfo, usageInfo->m.capacity)),
+     };
+     c2_status_t res = store->querySupportedValues_sm(query);
+-    if (res == C2_OK) {
++    if (res == C2_OK && query[0].status != C2_BAD_INDEX) {
+         if (query[0].status == C2_OK) {
+             const C2FieldSupportedValues& fsv = query[0].values;
+             if (fsv.type == C2FieldSupportedValues::FLAGS && !fsv.values.empty()) {

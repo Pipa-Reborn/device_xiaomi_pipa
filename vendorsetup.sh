@@ -15,8 +15,8 @@ BOLD='\033[1m'
 NC='\033[0m' # No Color
 
 # ⚙️ Configuration
-KERNEL_REPO="https://github.com/SD870/kernel_xiaomi_sm8250.git"
-KERNEL_BRANCH="17.rksu-teo"
+KERNEL_PLATFORM="kernel/platform/kernel-6.18"
+KERNEL_COMMON_BRANCH="android17-6.18-2026-12"
 ROOT_DIR=$(pwd)
 
 # 🛠️ Helper Functions
@@ -51,6 +51,27 @@ clone_repo() {
     else
         error "Failed to clone $target"
         return 1
+    fi
+}
+
+setup_kernel_platform() {
+    local manifest=".repo/local_manifests/kernel-6.18.xml"
+
+    if [ ! -f "$manifest" ]; then
+        mkdir -p "$(dirname "$manifest")"
+        cat > "$manifest" << EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <include name="manifests/snippets/kernel-6.18.xml" />
+  <!-- vendor/qcom/sm8250 needs net/mac80211/nan.c, which 2026-06 does not have -->
+  <extend-project name="kernel/common" path="$KERNEL_PLATFORM/common" revision="$KERNEL_COMMON_BRANCH" />
+</manifest>
+EOF
+        success "Added $manifest"
+    fi
+
+    if [ ! -d "$KERNEL_PLATFORM/common" ]; then
+        error "$KERNEL_PLATFORM is not synced yet: run 'repo sync', then source build/envsetup.sh again"
     fi
 }
 
@@ -98,6 +119,10 @@ setup_firmware() {
     local tmp_extract="/tmp/pipa_fw_extract"
 
     echo -e "${BOLD}──────────────────────────────────────────────────────────────${NC}"
+    if [ -d "$target_dir/radio" ] && [ "$FORCE_FIRMWARE" != "true" ]; then
+        warn "${BOLD}$target_dir/radio${NC} already exists. Skipping (FORCE_FIRMWARE=true to download again)."
+        return 0
+    fi
     info "Setting up Firmware (Radio)..."
 
     # Ensure target dir exists (it should have been cloned by now)
@@ -155,15 +180,24 @@ setup_firmware() {
 # STEP 1: CLONE ALL REPOSITORIES FIRST
 echo -e "${BOLD}>>> 1. CLONING ALL REPOSITORIES${NC}"
 
-# Kernel
-clone_repo "$KERNEL_REPO" "$KERNEL_BRANCH" "kernel/xiaomi/sm8250"
+# Kernel platform (GKI 6.18, built with Kleaf)
+setup_kernel_platform
+clone_repo "https://github.com/MufasaXz/kernel_qcom_sm8250-6.18" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250"
+clone_repo "https://github.com/MufasaXz/kernel_qcom_sm8250-modules-6.18" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250-modules"
+clone_repo "https://github.com/MufasaXz/kernel_qcom_sm8250-devicetrees-6.18" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250-devicetrees"
+
+# QCOM HALs for kona on a GKI kernel
+clone_repo "https://github.com/StudioKeys-Dumps/hardware_qcom-caf_sm8250-6.12_display" "xylobium-6.12" "hardware/qcom-caf/sm8250-6.12/display"
+clone_repo "https://github.com/LineageOS/android_hardware_qcom_audio" "lineage-24.0-caf-sm8250" "hardware/qcom-caf/sm8250-6.12/audio"
+clone_repo "https://github.com/LineageOS/android_hardware_qcom_media" "lineage-24.0-caf-sm8250" "hardware/qcom-caf/sm8250-6.12/media"
+ln -sfn ../common/os_pickup_qssi.bp hardware/qcom-caf/sm8250-6.12/Android.bp
 
 # Dependencies
-clone_repo "https://github.com/MufasaXz/android_device_xiaomi_sm8250-common" "WIP" "device/xiaomi/sm8250-common"
-clone_repo "https://github.com/MufasaXz/vendor_xiaomi_sm8250-common" "lineage-24.0" "vendor/xiaomi/sm8250-common"
-clone_repo "https://github.com/MufasaXz/vendor_xiaomi_pipa" "16" "vendor/xiaomi/pipa"
+clone_repo "https://github.com/MufasaXz/device_xiaomi_sm8250-common-6.18" "6.18" "device/xiaomi/sm8250-common"
+clone_repo "https://github.com/MufasaXz/vendor_xiaomi_sm8250-common-6.18" "6.18" "vendor/xiaomi/sm8250-common"
+clone_repo "https://github.com/MufasaXz/vendor_xiaomi_pipa-6.18" "6.18" "vendor/xiaomi/pipa"
 clone_repo "https://github.com/sd870/hardware_xiaomi.git" "dolby-standalone" "hardware/xiaomi"
-clone_repo "https://github.com/MufasaXz/hardware_dolby.git" "WIP" "hardware/dolby"
+clone_repo "https://github.com/MufasaXz/hardware_dolby-6.18" "6.18" "hardware/dolby"
 clone_repo "https://github.com/MufasaXz/device_xiaomi_camera.git" "lineage-23.2" "device/xiaomi/camera"
 clone_repo "https://github.com/MufasaXz/vendor_xiaomi_camera.git" "lineage-23.2" "vendor/xiaomi/camera"
 echo -e "${GREEN}${BOLD}✔ All repositories cloned successfully.${NC}"
@@ -179,6 +213,17 @@ apply_patch "Tablet FWB Patch" "$ROOT_DIR/$DEVICE_PATH/patches/tablet-fwb.patch"
 apply_patch "Frameworks Base Patch" "$ROOT_DIR/$DEVICE_PATH/source-patches/frameworks_base.patch" "frameworks/base"
 apply_patch "Frameworks AV Patch" "$ROOT_DIR/$DEVICE_PATH/source-patches/frameworks_av.patch" "frameworks/av"
 
+
+# Platform changes for the 6.18 kernel
+for p in \
+    "vendor/lineage:kernel-source-dir-dep-root" \
+    "hardware/qcom-caf/common:gki-rmnet-data" \
+    "hardware/qcom-caf/common:kona-6.18-hals" \
+    "frameworks/av:c2-dmabuf-system-secure" \
+    "frameworks/av:c2-store-mapper" \
+    "system/vold:f2fs-quota"; do
+    apply_patch "${p##*:}" "$ROOT_DIR/$DEVICE_PATH/source-patches/6.18/${p##*:}.patch" "${p%%:*}"
+done
 
 # STEP 3: SETUP FIRMWARE (Only runs after cloning and patching)
 echo -e "\n${BOLD}>>> 3. SETUP FIRMWARE${NC}"

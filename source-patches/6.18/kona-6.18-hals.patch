@@ -1,0 +1,26 @@
+From 097f9163bc09a59abfc31cdd8ff71da33b61fd27 Mon Sep 17 00:00:00 2001
+From: Jis G Jacob <studiokeys@blissroms.org>
+Date: Sun, 29 Nov 2026 15:15:22 -0500
+Subject: [PATCH] qcom: Use the sm8250-6.12 HALs for kona on 6.12 and 6.18
+
+Change-Id: Ib3a926e6f2019c48443a83710f17a2b38653e0d4
+Signed-off-by: Jis G Jacob <studiokeys@blissroms.org>
+---
+
+diff --git a/BoardConfigQcom.mk b/BoardConfigQcom.mk
+index 4f9a815..a928b7a 100644
+--- a/BoardConfigQcom.mk
++++ b/BoardConfigQcom.mk
+@@ -387,7 +387,11 @@
+ else ifneq ($(filter $(UM_4_14_FAMILY),$(TARGET_BOARD_PLATFORM)),)
+     QCOM_HARDWARE_VARIANT := sm8150
+ else ifneq ($(filter $(UM_4_19_FAMILY),$(TARGET_BOARD_PLATFORM)),)
+-    QCOM_HARDWARE_VARIANT := sm8250
++    ifneq ($(filter kona_6.12 kona_6.18,$(TARGET_BOARD_PLATFORM)_$(TARGET_KERNEL_VERSION)),)
++        QCOM_HARDWARE_VARIANT := sm8250-6.12
++    else
++        QCOM_HARDWARE_VARIANT := sm8250
++    endif
+ else ifneq ($(filter $(UM_5_4_FAMILY),$(TARGET_BOARD_PLATFORM)),)
+     QCOM_HARDWARE_VARIANT := sm8350
+ else ifneq ($(filter $(UM_5_10_FAMILY),$(TARGET_BOARD_PLATFORM)),)

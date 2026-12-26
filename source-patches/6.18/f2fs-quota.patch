@@ -1,0 +1,27 @@
+From 21bb47d3c5f0663ce9e88e54dd92e7f16402c460 Mon Sep 17 00:00:00 2001
+From: Jis G Jacob <studiokeys@blissroms.org>
+Date: Fri, 04 Dec 2026 00:23:09 -0500
+Subject: [PATCH] vold: Tolerate missing project quota on legacy f2fs userdata
+
+Devices that move from sdcardfs to a GKI kernel keep their f2fs
+userdata, which was formatted without project quota. Setting the
+project id then fails with EOPNOTSUPP and apps get a null external
+files dir, so skip it as is already done for ext4.
+
+Change-Id: I34a208bbf08a4235f8f3699871f611f8ee8f18d8
+Signed-off-by: Jis G Jacob <studiokeys@blissroms.org>
+---
+
+diff --git a/Utils.cpp b/Utils.cpp
+index 99586fc..c3d6d2c 100644
+--- a/Utils.cpp
++++ b/Utils.cpp
+@@ -234,7 +234,7 @@
+         PLOG(WARNING) << "statfs failed for " << path;
+         return false;
+     }
+-    return (s.f_type == EXT4_SUPER_MAGIC);
++    return s.f_type == EXT4_SUPER_MAGIC || s.f_type == F2FS_SUPER_MAGIC;
+ }
+ 
+ int SetQuotaProjectId(const std::string& path, long projectId) {

@@ -1,0 +1,24 @@
+From 772aab77d9eb29169f4c92ee91c822f8e1729eee Mon Sep 17 00:00:00 2001
+From: Jis G Jacob <studiokeys@blissroms.org>
+Date: Sun, 29 Nov 2026 22:39:09 -0500
+Subject: [PATCH] qcom: Skip the old rmnet_data driver on 5.15+ kernels
+
+Change-Id: Ie5e2851dddad86bfc0cd01d2619d44971f14a234
+Signed-off-by: Jis G Jacob <studiokeys@blissroms.org>
+---
+
+diff --git a/BoardConfigQcom.mk b/BoardConfigQcom.mk
+index a928b7a..17ff5f9 100644
+--- a/BoardConfigQcom.mk
++++ b/BoardConfigQcom.mk
+@@ -351,8 +351,10 @@
+ 
+ # Opt-in for old rmnet_data driver
+ ifeq ($(filter $(UM_5_15_FAMILY) $(UM_6_1_FAMILY) $(UM_6_6_FAMILY) $(UM_6_12_FAMILY),$(TARGET_BOARD_PLATFORM)),)
++ifeq ($(filter 5.15 6.1 6.6 6.12 6.18,$(TARGET_KERNEL_VERSION)),)
+     $(call soong_config_set,rmnetctl,old_rmnet_data,true)
+ endif
++endif
+ 
+ # Use full QTI gralloc struct for GKI 2.0 targets
+ ifneq ($(filter $(UM_5_10_FAMILY) $(UM_5_15_FAMILY) $(UM_6_1_FAMILY) $(UM_6_6_FAMILY) $(UM_6_12_FAMILY),$(TARGET_BOARD_PLATFORM)),)
