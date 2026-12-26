@@ -15,7 +15,7 @@ BOLD='\033[1m'
 NC='\033[0m' # No Color
 
 # ⚙️ Configuration
-KERNEL_PLATFORM="kernel/platform/kernel-6.18"
+KERNEL_PLATFORM="kernel/platform/kernel-7.3"
 ROOT_DIR=$(pwd)
 
 # 🛠️ Helper Functions
@@ -54,7 +54,7 @@ clone_repo() {
 }
 
 setup_kernel_platform() {
-    local manifest=".repo/local_manifests/kernel-6.18.xml"
+    local manifest=".repo/local_manifests/kernel-7.3.xml"
 
     if ! grep -qs "kernel_xiaomi_pipa" "$manifest"; then
         if [ -d "$KERNEL_PLATFORM/vendor/qcom" ] && [ ! -L "$KERNEL_PLATFORM/vendor" ]; then
@@ -62,17 +62,7 @@ setup_kernel_platform() {
             return 1
         fi
         mkdir -p "$(dirname "$manifest")"
-        cat > "$manifest" << EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<manifest>
-  <include name="manifests/snippets/kernel-6.18.xml" />
-  <remote name="pipa-reborn" fetch="https://github.com/Pipa-Reborn" />
-  <remove-project name="kernel/common" path="$KERNEL_PLATFORM/common" />
-  <project name="kernel_xiaomi_pipa" path="$KERNEL_PLATFORM/common" remote="pipa-reborn" revision="6.18" clone-depth="1">
-    <linkfile src="vendor" dest="$KERNEL_PLATFORM/vendor" />
-  </project>
-</manifest>
-EOF
+        cp device/xiaomi/pipa/manifests/kernel-7.3.xml "$manifest"
         success "Added $manifest"
     fi
 
@@ -186,7 +176,7 @@ setup_firmware() {
 # STEP 1: CLONE ALL REPOSITORIES FIRST
 echo -e "${BOLD}>>> 1. CLONING ALL REPOSITORIES${NC}"
 
-# Kernel platform (GKI 6.18, built with Kleaf)
+# Kernel platform (GKI 7.3, built with Kleaf)
 setup_kernel_platform
 
 # QCOM HALs for kona on a GKI kernel
@@ -196,7 +186,7 @@ clone_repo "https://github.com/LineageOS/android_hardware_qcom_media" "lineage-2
 ln -sfn ../common/os_pickup_qssi.bp hardware/qcom-caf/sm8250-6.12/Android.bp
 
 # Dependencies
-clone_repo "https://github.com/Pipa-Reborn/device_xiaomi_sm8250-common" "6.18" "device/xiaomi/sm8250-common"
+clone_repo "https://github.com/Pipa-Reborn/device_xiaomi_sm8250-common" "7.3" "device/xiaomi/sm8250-common"
 clone_repo "https://github.com/Pipa-Reborn/vendor_xiaomi_sm8250-common" "6.18" "vendor/xiaomi/sm8250-common"
 clone_repo "https://github.com/Pipa-Reborn/vendor_xiaomi_pipa" "6.18" "vendor/xiaomi/pipa"
 clone_repo "https://github.com/sd870/hardware_xiaomi.git" "dolby-standalone" "hardware/xiaomi"
@@ -213,7 +203,7 @@ mkdir -p "$DEVICE_PATH/source-patches"
 apply_patch "Tablet FWB Patch" "$ROOT_DIR/$DEVICE_PATH/patches/tablet-fwb.patch" "frameworks/base"
 
 
-# Platform changes for the 6.18 kernel
+# Platform changes for GKI kernels, same as on 6.18
 for p in \
     "vendor/lineage:kernel-source-dir-dep-root" \
     "hardware/qcom-caf/common:gki-rmnet-data" \
