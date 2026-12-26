@@ -16,8 +16,6 @@ NC='\033[0m' # No Color
 
 # ⚙️ Configuration
 KERNEL_PLATFORM="kernel/platform/kernel-6.18"
-KERNEL_COMMON_BRANCH="android17-6.18-2026-12"
-KERNELSU_VERSION="v3.3.2"
 ROOT_DIR=$(pwd)
 
 # 🛠️ Helper Functions
@@ -58,20 +56,27 @@ clone_repo() {
 setup_kernel_platform() {
     local manifest=".repo/local_manifests/kernel-6.18.xml"
 
-    if [ ! -f "$manifest" ]; then
+    if ! grep -qs "kernel_xiaomi_pipa" "$manifest"; then
+        if [ -d "$KERNEL_PLATFORM/vendor/qcom" ] && [ ! -L "$KERNEL_PLATFORM/vendor" ]; then
+            error "$KERNEL_PLATFORM/vendor is from the old kernel repos. Remove it together with $manifest, then source build/envsetup.sh again"
+            return 1
+        fi
         mkdir -p "$(dirname "$manifest")"
         cat > "$manifest" << EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
   <include name="manifests/snippets/kernel-6.18.xml" />
-  <!-- vendor/qcom/sm8250 needs net/mac80211/nan.c, which 2026-06 does not have -->
-  <extend-project name="kernel/common" path="$KERNEL_PLATFORM/common" revision="$KERNEL_COMMON_BRANCH" />
+  <remote name="pipa-reborn" fetch="https://github.com/Pipa-Reborn" />
+  <remove-project name="kernel/common" path="$KERNEL_PLATFORM/common" />
+  <project name="kernel_xiaomi_pipa" path="$KERNEL_PLATFORM/common" remote="pipa-reborn" revision="6.18" clone-depth="1">
+    <linkfile src="vendor" dest="$KERNEL_PLATFORM/vendor" />
+  </project>
 </manifest>
 EOF
         success "Added $manifest"
     fi
 
-    if [ ! -d "$KERNEL_PLATFORM/common" ]; then
+    if [ ! -d "$KERNEL_PLATFORM/vendor/qcom/sm8250" ]; then
         error "$KERNEL_PLATFORM is not synced yet: run 'repo sync', then source build/envsetup.sh again"
     fi
 }
@@ -183,13 +188,6 @@ echo -e "${BOLD}>>> 1. CLONING ALL REPOSITORIES${NC}"
 
 # Kernel platform (GKI 6.18, built with Kleaf)
 setup_kernel_platform
-clone_repo "https://github.com/Pipa-Reborn/kernel_qcom_sm8250" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250"
-clone_repo "https://github.com/Pipa-Reborn/kernel_qcom_sm8250-modules" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250-modules"
-clone_repo "https://github.com/Pipa-Reborn/kernel_qcom_sm8250-devicetrees" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250-devicetrees"
-# Root, built into the kernel image. repo sync has to create common first.
-if [ -d "$KERNEL_PLATFORM/common/drivers" ]; then
-    clone_repo "https://github.com/tiann/KernelSU" "$KERNELSU_VERSION" "$KERNEL_PLATFORM/common/drivers/kernelsu"
-fi
 
 # QCOM HALs for kona on a GKI kernel
 clone_repo "https://github.com/StudioKeys-Dumps/hardware_qcom-caf_sm8250-6.12_display" "xylobium-6.12" "hardware/qcom-caf/sm8250-6.12/display"
@@ -219,8 +217,6 @@ apply_patch "Tablet FWB Patch" "$ROOT_DIR/$DEVICE_PATH/patches/tablet-fwb.patch"
 
 # Platform changes for the 6.18 kernel
 for p in \
-    "$KERNEL_PLATFORM/common:kernelsu" \
-    "$KERNEL_PLATFORM/common/drivers/kernelsu:kernelsu-version" \
     "vendor/lineage:kernel-source-dir-dep-root" \
     "hardware/qcom-caf/common:gki-rmnet-data" \
     "hardware/qcom-caf/common:kona-6.18-hals" \
