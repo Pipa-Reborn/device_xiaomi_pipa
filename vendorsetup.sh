@@ -182,9 +182,9 @@ echo -e "${BOLD}>>> 1. CLONING ALL REPOSITORIES${NC}"
 
 # Kernel platform (GKI 6.18, built with Kleaf)
 setup_kernel_platform
-clone_repo "https://github.com/MufasaXz/kernel_qcom_sm8250-6.18" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250"
-clone_repo "https://github.com/MufasaXz/kernel_qcom_sm8250-modules-6.18" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250-modules"
-clone_repo "https://github.com/MufasaXz/kernel_qcom_sm8250-devicetrees-6.18" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250-devicetrees"
+clone_repo "https://github.com/Pipa-Reborn/kernel_qcom_sm8250" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250"
+clone_repo "https://github.com/Pipa-Reborn/kernel_qcom_sm8250-modules" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250-modules"
+clone_repo "https://github.com/Pipa-Reborn/kernel_qcom_sm8250-devicetrees" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250-devicetrees"
 
 # QCOM HALs for kona on a GKI kernel
 clone_repo "https://github.com/StudioKeys-Dumps/hardware_qcom-caf_sm8250-6.12_display" "xylobium-6.12" "hardware/qcom-caf/sm8250-6.12/display"
@@ -193,11 +193,11 @@ clone_repo "https://github.com/LineageOS/android_hardware_qcom_media" "lineage-2
 ln -sfn ../common/os_pickup_qssi.bp hardware/qcom-caf/sm8250-6.12/Android.bp
 
 # Dependencies
-clone_repo "https://github.com/MufasaXz/device_xiaomi_sm8250-common-6.18" "6.18" "device/xiaomi/sm8250-common"
-clone_repo "https://github.com/MufasaXz/vendor_xiaomi_sm8250-common-6.18" "6.18" "vendor/xiaomi/sm8250-common"
-clone_repo "https://github.com/MufasaXz/vendor_xiaomi_pipa-6.18" "6.18" "vendor/xiaomi/pipa"
+clone_repo "https://github.com/Pipa-Reborn/device_xiaomi_sm8250-common" "6.18" "device/xiaomi/sm8250-common"
+clone_repo "https://github.com/Pipa-Reborn/vendor_xiaomi_sm8250-common" "6.18" "vendor/xiaomi/sm8250-common"
+clone_repo "https://github.com/Pipa-Reborn/vendor_xiaomi_pipa" "6.18" "vendor/xiaomi/pipa"
 clone_repo "https://github.com/sd870/hardware_xiaomi.git" "dolby-standalone" "hardware/xiaomi"
-clone_repo "https://github.com/MufasaXz/hardware_dolby-6.18" "6.18" "hardware/dolby"
+clone_repo "https://github.com/Pipa-Reborn/hardware_dolby" "6.18" "hardware/dolby"
 clone_repo "https://github.com/MufasaXz/device_xiaomi_camera.git" "lineage-23.2" "device/xiaomi/camera"
 clone_repo "https://github.com/MufasaXz/vendor_xiaomi_camera.git" "lineage-23.2" "vendor/xiaomi/camera"
 echo -e "${GREEN}${BOLD}✔ All repositories cloned successfully.${NC}"
