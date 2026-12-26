@@ -17,6 +17,7 @@ NC='\033[0m' # No Color
 # ⚙️ Configuration
 KERNEL_PLATFORM="kernel/platform/kernel-6.18"
 KERNEL_COMMON_BRANCH="android17-6.18-2026-12"
+KERNELSU_VERSION="v3.3.2"
 ROOT_DIR=$(pwd)
 
 # 🛠️ Helper Functions
@@ -185,6 +186,10 @@ setup_kernel_platform
 clone_repo "https://github.com/Pipa-Reborn/kernel_qcom_sm8250" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250"
 clone_repo "https://github.com/Pipa-Reborn/kernel_qcom_sm8250-modules" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250-modules"
 clone_repo "https://github.com/Pipa-Reborn/kernel_qcom_sm8250-devicetrees" "6.18" "$KERNEL_PLATFORM/vendor/qcom/sm8250-devicetrees"
+# Root, built into the kernel image. repo sync has to create common first.
+if [ -d "$KERNEL_PLATFORM/common/drivers" ]; then
+    clone_repo "https://github.com/tiann/KernelSU" "$KERNELSU_VERSION" "$KERNEL_PLATFORM/common/drivers/kernelsu"
+fi
 
 # QCOM HALs for kona on a GKI kernel
 clone_repo "https://github.com/StudioKeys-Dumps/hardware_qcom-caf_sm8250-6.12_display" "xylobium-6.12" "hardware/qcom-caf/sm8250-6.12/display"
@@ -214,6 +219,8 @@ apply_patch "Tablet FWB Patch" "$ROOT_DIR/$DEVICE_PATH/patches/tablet-fwb.patch"
 
 # Platform changes for the 6.18 kernel
 for p in \
+    "$KERNEL_PLATFORM/common:kernelsu" \
+    "$KERNEL_PLATFORM/common/drivers/kernelsu:kernelsu-version" \
     "vendor/lineage:kernel-source-dir-dep-root" \
     "hardware/qcom-caf/common:gki-rmnet-data" \
     "hardware/qcom-caf/common:kona-6.18-hals" \

@@ -1,0 +1,28 @@
+diff --git a/drivers/.gitignore b/drivers/.gitignore
+new file mode 100644
+index 000000000..4b8ecc6cb
+--- /dev/null
++++ b/drivers/.gitignore
+@@ -0,0 +1,2 @@
++# Cloned separately, see vendorsetup.sh in the device tree
++/kernelsu/
+diff --git a/drivers/Kconfig b/drivers/Kconfig
+index 4915a6386..1d20cb640 100644
+--- a/drivers/Kconfig
++++ b/drivers/Kconfig
+@@ -251,4 +251,6 @@ source "drivers/hte/Kconfig"
+ 
+ source "drivers/cdx/Kconfig"
+ 
++source "drivers/kernelsu/kernel/Kconfig"
++
+ endmenu
+diff --git a/drivers/Makefile b/drivers/Makefile
+index 8e1ffa435..4d94f208e 100644
+--- a/drivers/Makefile
++++ b/drivers/Makefile
+@@ -197,3 +197,4 @@ obj-$(CONFIG_DPLL)		+= dpll/
+ 
+ obj-$(CONFIG_DIBS)		+= dibs/
+ obj-$(CONFIG_S390)		+= s390/
++obj-$(CONFIG_KSU)		+= kernelsu/kernel/
