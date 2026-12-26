@@ -18,6 +18,10 @@ on boot
     chown system system /sys/class/power_supply/battery/battery_charging_enabled
     chmod 0660 /sys/class/power_supply/battery/battery_charging_enabled
 
+    # Charging heat limit permissions
+    chown system system /sys/class/power_supply/battery/thermal_limit_enabled
+    chmod 0660 /sys/class/power_supply/battery/thermal_limit_enabled
+
     # Thermal sconfig permissions
     chown system system /sys/class/thermal/thermal_message/sconfig
     chmod 0664 /sys/class/thermal/thermal_message/sconfig

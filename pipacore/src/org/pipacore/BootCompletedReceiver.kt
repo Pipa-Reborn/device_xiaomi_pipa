@@ -21,6 +21,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
             Log.i(TAG, "Boot completed, restoring PipaCore settings...")
             CoreControlUtils.restoreCoreStates(context)
             ThermalProfileUtils.restoreProfile(context)
+            ChargingLimitUtils.restore(context)
         }
     }
 

@@ -69,6 +69,16 @@ fun DashboardScreen() {
                 }
             )
 
+            // Charging Heat Limit
+            SettingsNavCard(
+                title = stringResource(R.string.charging_limit_title),
+                summary = stringResource(R.string.charging_limit_summary),
+                iconRes = R.drawable.ic_thermal_snowflake,
+                onClick = {
+                    context.startActivity(Intent(context, ChargingLimitActivity::class.java))
+                }
+            )
+
             Spacer(modifier = Modifier.height(32.dp))
         }
     }

@@ -85,6 +85,14 @@
             android:theme="@style/Theme.PipaCore.Dark"
             android:exported="false" />
 
+        <!-- Charging Heat Limit Activity -->
+        <activity
+            android:name=".ChargingLimitActivity"
+            android:label="@string/charging_limit_title"
+            android:icon="@drawable/ic_thermal_snowflake"
+            android:theme="@style/Theme.PipaCore.Dark"
+            android:exported="false" />
+
         <!-- Thermal Profile QS Tile Service -->
         <service
             android:name=".ThermalProfileTileService"

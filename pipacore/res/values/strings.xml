@@ -22,6 +22,14 @@
     <string name="bypass_charging_tile_label">Bypass Charging</string>
     <string name="bypass_charging_footer">When enabled, the charger powers the hardware directly to reduce heat and extend battery health during heavy gaming or intensive tasks.</string>
 
+    <!-- Charging Heat Limit -->
+    <string name="charging_limit_title">Charging heat limit</string>
+    <string name="charging_limit_summary">Slow down charging when the tablet gets warm</string>
+    <string name="charging_limit_status_on">Xiaomi default, charges slower when warm</string>
+    <string name="charging_limit_status_off">Full charging speed</string>
+    <string name="charging_limit_not_supported">Not supported by this kernel</string>
+    <string name="charging_limit_footer">When turned off, the tablet keeps charging at full speed while it gets warm, also with the screen on. It gets hotter and the battery may wear out faster. Charging still slows down or stops when the battery, the charger or the USB port gets too hot.</string>
+
     <!-- Core Control -->
     <string name="core_control_title">Core Control</string>
     <string name="core_control_summary">Configure active CPU cores and efficiency settings</string>
