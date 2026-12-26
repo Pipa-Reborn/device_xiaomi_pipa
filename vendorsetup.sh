@@ -201,8 +201,6 @@ clone_repo "https://github.com/Pipa-Reborn/vendor_xiaomi_sm8250-common" "6.18" "
 clone_repo "https://github.com/Pipa-Reborn/vendor_xiaomi_pipa" "6.18" "vendor/xiaomi/pipa"
 clone_repo "https://github.com/sd870/hardware_xiaomi.git" "dolby-standalone" "hardware/xiaomi"
 clone_repo "https://github.com/Pipa-Reborn/hardware_dolby" "6.18" "hardware/dolby"
-clone_repo "https://github.com/MufasaXz/device_xiaomi_camera.git" "lineage-23.2" "device/xiaomi/camera"
-clone_repo "https://github.com/MufasaXz/vendor_xiaomi_camera.git" "lineage-23.2" "vendor/xiaomi/camera"
 echo -e "${GREEN}${BOLD}✔ All repositories cloned successfully.${NC}"
 
 
