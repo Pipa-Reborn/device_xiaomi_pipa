@@ -19,6 +19,7 @@ spi-msm-geni.ko
 panel_event_notifier.ko
 mi_thermal_message.ko
 nu1665.ko
+sc8551_charger.ko
 xiaomi_touch.ko
 nt36532.ko
 i2c-msm-geni.ko
