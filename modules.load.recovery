@@ -85,7 +85,6 @@ gh_mem_notifier.ko
 gh_msgq.ko
 gh_rm_drv.ko
 gunyah_loader.ko
-sched-walt.ko
 qcom_ipc_logging.ko
 qrtr.ko
 reboot-mode.ko

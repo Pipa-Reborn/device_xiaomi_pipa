@@ -83,8 +83,6 @@ cdsprm.ko
 cpucp_log.ko
 dcc_v2.ko
 glink_probe.ko
-hung_task_enh.ko
-mem-offline.ko
 memory_dump_v2.ko
 microdump_collector.ko
 msm_performance.ko
@@ -114,7 +112,6 @@ qti_qmi_cdev.ko
 qti_userspace_cdev.ko
 thermal_config.ko
 thermal_pause.ko
-qti_thermal_vendor_hooks.ko
 msm_lmh_dcvs.ko
 qti_qmi_sensor.ko
 cpu_voltage_cooling.ko
