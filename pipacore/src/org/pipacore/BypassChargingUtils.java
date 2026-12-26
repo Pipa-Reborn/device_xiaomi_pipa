@@ -13,8 +13,12 @@ public final class BypassChargingUtils {
 
     private static final String TAG = "BypassChargingUtils";
 
+    /*
+     * Stops charging the battery while USB keeps powering the tablet. Do not use
+     * input_suspend, it cuts off USB so that the tablet drains the battery.
+     */
     public static final String BYPASS_CHARGING_PATH =
-            "/sys/class/power_supply/battery/input_suspend";
+            "/sys/class/power_supply/battery/battery_charging_enabled";
 
     public static final String KEY_BYPASS_CHARGING = "bypass_charging_enable";
 
@@ -27,7 +31,7 @@ public final class BypassChargingUtils {
     public static boolean getCurrentHardwareState() {
         if (!isSupported()) return false;
         final String value = FileUtils.readOneLine(BYPASS_CHARGING_PATH);
-        return value != null && "1".equals(value.trim());
+        return value != null && "0".equals(value.trim());
     }
 
     public static void setEnabled(boolean enable) {
@@ -35,7 +39,7 @@ public final class BypassChargingUtils {
             Log.w(TAG, "setEnabled: sysfs node not found, ignoring");
             return;
         }
-        final boolean ok = FileUtils.writeLine(BYPASS_CHARGING_PATH, enable ? "1" : "0");
+        final boolean ok = FileUtils.writeLine(BYPASS_CHARGING_PATH, enable ? "0" : "1");
         if (!ok) {
             Log.e(TAG, "setEnabled: failed to write to " + BYPASS_CHARGING_PATH);
         }
