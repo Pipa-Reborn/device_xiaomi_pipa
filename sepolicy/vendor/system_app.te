@@ -10,3 +10,11 @@ allow system_app sysfs_battery_supply:file rw_file_perms;
 allow system_app sysfs_battery_supply:dir search;
 allow system_app sysfs_thermal:file rw_file_perms;
 allow system_app sysfs_thermal:dir search;
+
+# cpufreq, WALT and msm_performance nodes on 6.18
+allow system_app sysfs_devices_system_cpu:dir r_dir_perms;
+allow system_app sysfs_devices_system_cpu:lnk_file r_file_perms;
+allow system_app vendor_sysfs_msm_perf:dir r_dir_perms;
+allow system_app vendor_sysfs_msm_perf:file rw_file_perms;
+allow system_app proc_sched:dir r_dir_perms;
+allow system_app proc_sched:file rw_file_perms;
