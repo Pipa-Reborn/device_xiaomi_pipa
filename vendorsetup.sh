@@ -214,6 +214,7 @@ for p in \
     "system/vold:f2fs-quota"; do
     apply_patch "${p##*:}" "$ROOT_DIR/$DEVICE_PATH/source-patches/6.18/${p##*:}.patch" "${p%%:*}"
 done
+apply_patch "qcom-kernel-7.3" "$ROOT_DIR/$DEVICE_PATH/source-patches/7.3/qcom-kernel-7.3.patch" "hardware/qcom-caf/common"
 
 # STEP 3: SETUP FIRMWARE (Only runs after cloning and patching)
 echo -e "\n${BOLD}>>> 3. SETUP FIRMWARE${NC}"
