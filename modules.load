@@ -43,7 +43,6 @@ qcom-cpufreq-hw.ko
 mhi_dev_satellite.ko
 mhi_dev_uci.ko
 mhi.ko
-rdbg.ko
 qcom-cpufreq-hw-debug.ko
 qcom_lpm.ko
 governor_gpubw_mon.ko
