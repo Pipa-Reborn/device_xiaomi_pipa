@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Threshold in micro watts above which a charger is rated as "fast" -->
+    <integer name="config_chargingFastThreshold">25000000</integer>
+    <integer name="config_chargingFastThreshold_v2">25000000</integer>
+</resources>
