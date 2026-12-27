@@ -23,6 +23,16 @@ const char kPackageName[] = "xiaomi-keyboard";
 #define INPUT_DIR "/dev/input"
 #define KEYBOARD_NAME "Xiaomi Keyboard"
 
+// Accelerometer sampling
+#define ACC_PERIOD_US 20000
+#define ACC_TIMEOUT_US 500000
+#define ANGLE_CHECK_PERIOD_US 500000
+#define KEYBOARD_CHECK_PERIOD_US 3000000
+
+// Status report of the keyboard
+#define CMD_HALL_STATUS 0xA2
+#define HALL_STATUS_CONNECTED 0x01
+
 // logging
 #define TAG "xiaomi-keyboard"
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
@@ -139,26 +149,44 @@ int init_sensors() {
     return 0;
 }
 
-// Read acc data
+// Read acc data. The sensor is always off again when this returns, it would
+// keep the sensor DSP busy while the tablet sleeps otherwise.
 int read_acc() {
-    if (sensor && !ASensorEventQueue_enableSensor(queue, sensor)) {
-        ASensorEvent data;
-        usleep(150000);
-        if (ASensorEventQueue_getEvents(queue, &data, 1)) {
+    static pthread_mutex_t read_mutex = PTHREAD_MUTEX_INITIALIZER;
+    ASensorEvent data;
+    bool got_data = false;
+
+    if (!sensor)
+        return -1;
+
+    pthread_mutex_lock(&read_mutex);
+
+    // Drop what is left from the last time
+    while (ASensorEventQueue_getEvents(queue, &data, 1) > 0)
+        ;
+
+    if (ASensorEventQueue_registerSensor(queue, sensor, ACC_PERIOD_US, 0)) {
+        pthread_mutex_unlock(&read_mutex);
+        return -1;
+    }
+
+    for (int waited = 0; !got_data && waited < ACC_TIMEOUT_US;
+         waited += ACC_PERIOD_US) {
+        usleep(ACC_PERIOD_US);
+        while (ASensorEventQueue_getEvents(queue, &data, 1) > 0) {
             padX = data.acceleration.x;
             padY = data.acceleration.y;
             padZ = data.acceleration.z;
-        } else
-            return -1;
-
-        int ret = ASensorEventQueue_disableSensor(queue, sensor);
-        if (ret) {
-            LOGW("Failed to disable acc: %d", ret);
-            return ret;
+            got_data = true;
         }
-    } else
-        return -1;
-    return 0;
+    }
+
+    int ret = ASensorEventQueue_disableSensor(queue, sensor);
+    if (ret)
+        LOGW("Failed to disable acc: %d", ret);
+
+    pthread_mutex_unlock(&read_mutex);
+    return got_data ? ret : -1;
 }
 
 float invSqrt(float num) {
@@ -273,9 +301,13 @@ void acc_handle(char *buffer) {
     set_kb_state(!(angle > 230 || angle < 40), false);
 }
 
+// Whether the keyboard has sent accelerometer data since it was attached
+bool kb_acc_valid() { return kbX != 0.0f || kbY != 0.0f || kbZ != 0.0f; }
+
 void *acc_thread_func(void *arg) {
     while (1) {
-        // Check if the event file exists
+        // Nothing to do without a keyboard, unless it is gone because its
+        // angle made us disable it
         if (keyboard_present() || !kb_status) {
             pthread_mutex_lock(&acc_mutex);
             while (acc_paused) {
@@ -283,14 +315,21 @@ void *acc_thread_func(void *arg) {
                 pthread_cond_wait(&acc_cond, &acc_mutex);
             }
             pthread_mutex_unlock(&acc_mutex);
-            // Read accelerometer data
-            if (read_acc() == 0) {
-                // Calculate the angle
-                int angle = calculateAngle(kbX, kbY, kbZ, padX, padY, padZ);
-                set_kb_state(!(angle > 230 || angle < 40), false);
+            // Read accelerometer data, once the keyboard has sent its own
+            if (kb_acc_valid() && read_acc() == 0) {
+                pthread_mutex_lock(&acc_mutex);
+                // It may have been detached in the meantime
+                if (kb_acc_valid()) {
+                    // Calculate the angle
+                    int angle =
+                        calculateAngle(kbX, kbY, kbZ, padX, padY, padZ);
+                    set_kb_state(!(angle > 230 || angle < 40), false);
+                }
+                pthread_mutex_unlock(&acc_mutex);
             }
+            usleep(ANGLE_CHECK_PERIOD_US);
         } else {
-            usleep(3000000);
+            usleep(KEYBOARD_CHECK_PERIOD_US);
         }
     }
     return NULL;
@@ -312,10 +351,6 @@ int main() {
         return errno;
     }
 
-    // Check current kb status
-    if (!keyboard_present())
-        kb_status = false;
-
     // Create the accelerometer thread
     pthread_t acc_thread;
     if (pthread_create(&acc_thread, NULL, acc_thread_func, NULL) != 0) {
@@ -335,6 +370,14 @@ int main() {
             if (buffer[1] == 0x31 && buffer[2] == 0x38) {
                 if (buffer[4] == 100) {
                     acc_handle(buffer);
+                } else if ((unsigned char)buffer[4] == CMD_HALL_STATUS) {
+                    if (buffer[9] & HALL_STATUS_CONNECTED)
+                        continue;
+                    // Detached, the driver enables it again when it is back
+                    pthread_mutex_lock(&acc_mutex);
+                    kb_status = true;
+                    kbX = kbY = kbZ = 0.0f;
+                    pthread_mutex_unlock(&acc_mutex);
                 } else if (buffer[4] == 37 || buffer[4] == 40) {
                     if (buffer[5] != 1)
                         continue;
