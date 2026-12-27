@@ -1,0 +1,28 @@
+From f96f722ae91f52f33bae4d7d0e686517a72ef07a Mon Sep 17 00:00:00 2001
+From: MufasaXz <sudeepyadav7272@gmail.com>
+Date: Sun, 27 Dec 2026 10:43:01 +0000
+Subject: [PATCH] Launcher3: Put the search bar beside the dock icons on
+ tablets
+
+In landscape the search bar had its own row and was as wide as the whole
+dock. Show it in the same row as the icons instead. Portrait keeps its
+own row, six icons and the bar do not fit side by side there.
+---
+ res/xml/device_profiles.xml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/res/xml/device_profiles.xml b/res/xml/device_profiles.xml
+index 3488e54..3031d8e 100644
+--- a/res/xml/device_profiles.xml
++++ b/res/xml/device_profiles.xml
+@@ -307,6 +307,7 @@
+         launcher:deviceCategory="tablet"
+         launcher:folderStyle="@style/Folder6x5Style"
+         launcher:inlineNavButtonsEndSpacing="@dimen/taskbar_button_margin_6_5"
++        launcher:inlineQsb="landscape"
+         launcher:isScalable="true"
+         launcher:name="tablet_normal"
+         launcher:numAllAppsColumns="6"
+-- 
+2.43.0
+

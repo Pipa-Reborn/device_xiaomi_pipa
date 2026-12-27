@@ -211,6 +211,8 @@ mkdir -p "$DEVICE_PATH/patches"
 mkdir -p "$DEVICE_PATH/source-patches"
 
 apply_patch "Tablet FWB Patch" "$ROOT_DIR/$DEVICE_PATH/patches/tablet-fwb.patch" "frameworks/base"
+apply_patch "launcher-drawer-blur" "$ROOT_DIR/$DEVICE_PATH/patches/launcher-drawer-blur.patch" "packages/apps/Launcher3"
+apply_patch "launcher-tablet-search-bar" "$ROOT_DIR/$DEVICE_PATH/patches/launcher-tablet-search-bar.patch" "packages/apps/Launcher3"
 
 
 # Platform changes for the 6.18 kernel
