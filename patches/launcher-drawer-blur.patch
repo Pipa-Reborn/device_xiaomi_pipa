@@ -1,0 +1,72 @@
+From e34b60e443eaa246e477700ddeed8d9568a01b1a Mon Sep 17 00:00:00 2001
+From: MufasaXz <sudeepyadav7272@gmail.com>
+Date: Sun, 27 Dec 2026 10:43:01 +0000
+Subject: [PATCH] Launcher3: Fix the app drawer blur without wallpaper zoom
+
+The depth of the app drawer is derived from the wallpaper scale. Devices
+that set config_wallpaperMaxScale to 1 to turn off the zoom got a depth
+of 0, so nothing was blurred and the blur setting had no effect. Use the
+depth of the full blur for them.
+
+Also raise the default blur from 30 to 75 px, which is 30 dp at 400 dpi.
+---
+ res/xml/launcher_misc_preferences.xml                     | 2 +-
+ src/com/android/launcher3/LauncherPrefs.kt                | 2 +-
+ .../android/launcher3/deviceprofile/BottomSheetProfile.kt | 8 +++++++-
+ 3 files changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/res/xml/launcher_misc_preferences.xml b/res/xml/launcher_misc_preferences.xml
+index 2640838..9e13c2c 100644
+--- a/res/xml/launcher_misc_preferences.xml
++++ b/res/xml/launcher_misc_preferences.xml
+@@ -35,7 +35,7 @@
+         android:max="175"
+         settings:min="0"
+         settings:units="px"
+-        android:defaultValue="30" />
++        android:defaultValue="75" />
+ 
+     <com.android.launcher3.settings.preference.RestartPreference
+         android:key="pref_restart"
+diff --git a/src/com/android/launcher3/LauncherPrefs.kt b/src/com/android/launcher3/LauncherPrefs.kt
+index d9a5ebf..14ab242 100644
+--- a/src/com/android/launcher3/LauncherPrefs.kt
++++ b/src/com/android/launcher3/LauncherPrefs.kt
+@@ -302,7 +302,7 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
+         @JvmField val APP_DRAWER_SORT_MODE = backedUpItem("pref_app_drawer_sorting_mode", "alphabetical")
+         @JvmField val APP_DRAWER_STYLE = backedUpItem("pref_app_drawer_style", "normal")
+         @JvmField val AUTO_HIDE_DOTS = backedUpItem("pref_auto_hide_dots", true)
+-        @JvmField val BLUR_DEPTH = backedUpItem("pref_blur_depth", 30)
++        @JvmField val BLUR_DEPTH = backedUpItem("pref_blur_depth", 75)
+         @JvmField val DARK_STATUS_BAR = backedUpItem("pref_dark_status_bar", false)
+         @JvmField val DOCK_MUSIC_SEARCH = backedUpItem("pref_dock_music_search", false)
+         @JvmField val DOCK_SEARCH = backedUpItem("pref_dock_search", true)
+diff --git a/src/com/android/launcher3/deviceprofile/BottomSheetProfile.kt b/src/com/android/launcher3/deviceprofile/BottomSheetProfile.kt
+index 02c2b6f..d424083 100644
+--- a/src/com/android/launcher3/deviceprofile/BottomSheetProfile.kt
++++ b/src/com/android/launcher3/deviceprofile/BottomSheetProfile.kt
+@@ -33,6 +33,9 @@ data class BottomSheetProfile(
+         // Minimum aspect ratio beyond which an extra top padding may be applied to a bottom sheet.
+         private const val MIN_ASPECT_RATIO_FOR_EXTRA_TOP_PADDING: Float = 1.5f
+ 
++        // Depth at which the background blur reaches its maximum.
++        private const val FULL_BLUR_DEPTH: Float = 0.3f
++
+         fun createBottomSheetProfile(
+             deviceProperties: DeviceProperties,
+             res: Resources,
+@@ -51,7 +54,10 @@ data class BottomSheetProfile(
+                 when {
+                     // TODO(b/259893832): Revert to use maxWallpaperScale to calculate
+                     // bottomSheetDepth when screen recorder bug is fixed.
+-                    deviceProperties.deviceConfiguration.isMultiDisplay -> 0.3f
++                    deviceProperties.deviceConfiguration.isMultiDisplay -> FULL_BLUR_DEPTH
++                    // Without wallpaper zoom there is no scale to derive the depth from, and a
++                    // depth of 0 would turn off the blur as well.
++                    res.getFloat(R.dimen.config_wallpaperMaxScale) <= 1f -> FULL_BLUR_DEPTH
+                     // The goal is to set wallpaper to zoom at workspaceContentScale when in AllApps
+                     // When depth is 0, wallpaper zoom is set to maxWallpaperScale.
+                     // When depth is 1, wallpaper zoom is set to 1.
+-- 
+2.43.0
+
