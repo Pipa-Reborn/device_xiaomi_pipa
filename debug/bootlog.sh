@@ -101,14 +101,20 @@ echo "bootlog: started at $(cat /proc/uptime)" > $D/log.txt
 sync
 follow &
 
-s=0
-while [ $s -lt 600 ] && ! booted; do
+# setprop waits for init, so a stuck init must only hold up this part
+while ! booted; do
     if [ "$(getprop ro.persistent_properties.ready)" = true ]; then
         [ -n "$usb" ] || setprop persist.sys.usb.config adb
         usb=1
         bind_adb
     fi
-    [ $s = 85 ] && echo w > /proc/sysrq-trigger
+    sleep 5
+done &
+
+s=0
+while [ $s -lt 600 ] && ! booted; do
+    # Blocked tasks with their stacks, follow() writes them out
+    case $s in 25|60|180) echo w > /proc/sysrq-trigger ;; esac
     case $s in 10|30|90|180|420) save $s ;; esac
     sleep 5
     s=$((s + 5))
