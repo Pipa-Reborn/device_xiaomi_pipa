@@ -52,9 +52,26 @@ stacks() {
     done
 }
 
+free_kb() { df -k /metadata | tail -n 1 | awk '{print $4}'; }
+
+# A crash leaves nothing for save() to collect, so write out the kernel log
+# as it comes. Two files of 1 MB at most.
+follow() {
+    n=0
+    while ! booted && [ $n -lt 1200 ] && [ "$(free_kb)" -gt 8192 ]; do
+        dmesg -c > $T/new
+        if [ -s $T/new ]; then
+            cat $T/new >> $D/kmsg.txt
+            sync $D/kmsg.txt
+            [ "$(stat -c %s $D/kmsg.txt)" -gt 1048576 ] && mv $D/kmsg.txt $D/kmsg-old.txt
+        fi
+        sleep 0.5
+        n=$((n + 1))
+    done
+}
+
 save() {
     mkdir -p $T $D
-    dmesg | gzip > $T/dmesg-$1.gz
     timeout 10 logcat -d -b all -t 15000 2>/dev/null | gzip > $T/logcat-$1.gz
     {
         uname -a; uptime; getprop; cat /proc/mounts; cat /proc/modules
@@ -65,19 +82,24 @@ save() {
     } 2>&1 | gzip > $T/state-$1.gz
     # /metadata is small and in use by vold and the updater, leave it room
     size=$(du -sk $T | cut -f1)
-    free=$(df -k /metadata | tail -n 1 | awk '{print $4}')
-    if [ "$size" -lt 6144 ] && [ "$free" -gt 8192 ]; then
+    if [ "$size" -lt 4096 ] && [ "$(free_kb)" -gt 8192 ]; then
         cp $T/*.gz $D/
     fi
-    echo "bootlog: $1 s, $size KB, $free KB free" >> $D/log.txt
+    echo "bootlog: $1 s, $size KB, $(free_kb) KB free" >> $D/log.txt
     sync
 }
 
 grep -q ' /metadata ' /proc/mounts || exit 0
-rm -rf $D
-mkdir -p $D
+# Keep what the boot before this one left, it may have been the one that crashed
+rm -rf $D-old
+[ -d $D ] && mv $D $D-old
+mkdir -p $T $D
+for f in /sys/fs/pstore/*; do
+    [ -f "$f" ] && gzip -c "$f" > $D/pstore-${f##*/}.gz
+done
 echo "bootlog: started at $(cat /proc/uptime)" > $D/log.txt
 sync
+follow &
 
 s=0
 while [ $s -lt 600 ] && ! booted; do
