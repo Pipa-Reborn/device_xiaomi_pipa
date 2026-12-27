@@ -53,13 +53,25 @@ on boot
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor schedutil
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_governor schedutil
 
-    # Schedutil rate limits (Thermal profile tuning)
-    chown system system /sys/devices/system/cpu/cpufreq/policy0/schedutil/rate_limit_us
-    chmod 0664 /sys/devices/system/cpu/cpufreq/policy0/schedutil/rate_limit_us
-    chown system system /sys/devices/system/cpu/cpufreq/policy4/schedutil/rate_limit_us
-    chmod 0664 /sys/devices/system/cpu/cpufreq/policy4/schedutil/rate_limit_us
-    chown system system /sys/devices/system/cpu/cpufreq/policy7/schedutil/rate_limit_us
-    chmod 0664 /sys/devices/system/cpu/cpufreq/policy7/schedutil/rate_limit_us
+    # Schedutil tunables (Thermal profile tuning)
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/schedutil/iowait_boost
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy4/schedutil/iowait_boost
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/schedutil/up_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy7/schedutil/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/schedutil/down_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy7/schedutil/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/schedutil/iowait_boost
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy7/schedutil/iowait_boost
 
     # CPU Frequency Scaling permissions
     chown system system /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq
@@ -165,15 +177,21 @@ on property:sys.pipacore.profile=0 && property:vendor.post_boot.parsed=1
     # Little Cluster (CPU 0-3)
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 300000
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1804800
-    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/rate_limit_us 1000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 1000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost 0
     # Big Cluster (CPU 4-6)
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 710400
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 2419200
-    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/rate_limit_us 1000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us 1000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/iowait_boost 0
     # Prime Cluster (CPU 7)
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq 844800
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq 3187200
-    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/rate_limit_us 1000
+    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/up_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/down_rate_limit_us 1000
+    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/iowait_boost 0
     # GPU Default Scaling
     write /sys/class/kgsl/kgsl-3d0/max_gpuclk 670000000
     write /sys/class/kgsl/kgsl-3d0/devfreq/max_freq 670000000
@@ -187,15 +205,21 @@ on property:sys.pipacore.profile=1 && property:vendor.post_boot.parsed=1
     # Little Cluster (CPU 0-3) - lower min first, then cap max (1228800)
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 300000
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1228800
-    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 1000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost 0
     # Big Cluster (CPU 4-6) - cap max to 1574400
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 710400
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 1574400
-    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us 1000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/iowait_boost 0
     # Prime Cluster (CPU 7) - strictly capped to 1190400
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq 844800
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq 1190400
-    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/up_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/down_rate_limit_us 1000
+    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/iowait_boost 0
     # GPU Cap for power saving
     write /sys/class/kgsl/kgsl-3d0/max_gpuclk 443000000
     write /sys/class/kgsl/kgsl-3d0/devfreq/max_freq 443000000
@@ -209,15 +233,21 @@ on property:sys.pipacore.profile=10 && property:vendor.post_boot.parsed=1
     # Little Cluster (CPU 0-3) - uncap to max (1804800), raise min to 1075200
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1804800
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 1075200
-    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost 1
     # Big Cluster (CPU 4-6) - uncap to max (2419200), raise min to 1574400
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 2419200
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 1574400
-    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/iowait_boost 1
     # Prime Cluster (CPU 7) - uncap to max (3187200), raise min to 1766400
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq 3187200
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq 1766400
-    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/up_rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/down_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/iowait_boost 1
     # GPU Uncapped Maximum
     write /sys/class/kgsl/kgsl-3d0/max_gpuclk 670000000
     write /sys/class/kgsl/kgsl-3d0/devfreq/max_freq 670000000
