@@ -170,6 +170,10 @@ on property:persist.vendor.parts.pen=*
 
 # MODE 2: BALANCED / DEFAULT (sys.pipacore.profile = 0)
 on property:sys.pipacore.profile=0 && property:vendor.post_boot.parsed=1
+    # How fast the scheduler sees load, and the least speed of the RT threads
+    # of the display and GPU (1024 is the highest clock of the prime core)
+    write /proc/sys/kernel/sched_pelt_multiplier 2
+    write /proc/sys/kernel/sched_util_clamp_min_rt_default 192
     # Enforce schedutil governor
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor schedutil
@@ -177,19 +181,19 @@ on property:sys.pipacore.profile=0 && property:vendor.post_boot.parsed=1
     # Little Cluster (CPU 0-3)
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 300000
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1804800
-    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 500
     write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 1000
     write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost 0
     # Big Cluster (CPU 4-6)
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 710400
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 2419200
-    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 500
     write /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us 1000
     write /sys/devices/system/cpu/cpufreq/policy4/schedutil/iowait_boost 0
     # Prime Cluster (CPU 7)
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq 844800
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq 3187200
-    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/up_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/up_rate_limit_us 500
     write /sys/devices/system/cpu/cpufreq/policy7/schedutil/down_rate_limit_us 1000
     write /sys/devices/system/cpu/cpufreq/policy7/schedutil/iowait_boost 0
     # GPU Default Scaling
@@ -198,6 +202,10 @@ on property:sys.pipacore.profile=0 && property:vendor.post_boot.parsed=1
 
 # MODE 3: BATTERY SAVER (sys.pipacore.profile = 1)
 on property:sys.pipacore.profile=1 && property:vendor.post_boot.parsed=1
+    # How fast the scheduler sees load, and the least speed of the RT threads
+    # of the display and GPU (1024 is the highest clock of the prime core)
+    write /proc/sys/kernel/sched_pelt_multiplier 1
+    write /proc/sys/kernel/sched_util_clamp_min_rt_default 96
     # Enforce schedutil governor
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor schedutil
@@ -205,19 +213,19 @@ on property:sys.pipacore.profile=1 && property:vendor.post_boot.parsed=1
     # Little Cluster (CPU 0-3) - lower min first, then cap max (1228800)
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 300000
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1228800
-    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 2000
     write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 1000
     write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost 0
     # Big Cluster (CPU 4-6) - cap max to 1574400
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 710400
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 1574400
-    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 2000
     write /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us 1000
     write /sys/devices/system/cpu/cpufreq/policy4/schedutil/iowait_boost 0
     # Prime Cluster (CPU 7) - strictly capped to 1190400
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq 844800
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq 1190400
-    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/up_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy7/schedutil/up_rate_limit_us 2000
     write /sys/devices/system/cpu/cpufreq/policy7/schedutil/down_rate_limit_us 1000
     write /sys/devices/system/cpu/cpufreq/policy7/schedutil/iowait_boost 0
     # GPU Cap for power saving
@@ -226,6 +234,10 @@ on property:sys.pipacore.profile=1 && property:vendor.post_boot.parsed=1
 
 # MODE 1: PERFORMANCE (sys.pipacore.profile = 10)
 on property:sys.pipacore.profile=10 && property:vendor.post_boot.parsed=1
+    # How fast the scheduler sees load, and the least speed of the RT threads
+    # of the display and GPU (1024 is the highest clock of the prime core)
+    write /proc/sys/kernel/sched_pelt_multiplier 4
+    write /proc/sys/kernel/sched_util_clamp_min_rt_default 384
     # Enforce schedutil governor
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor schedutil
