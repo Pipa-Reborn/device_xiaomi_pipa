@@ -1,0 +1,9 @@
+on early-fs
+    start bootlog
+
+service bootlog /system/bin/sh /system_ext/etc/bootlog.sh
+    user root
+    group root system log shell readproc
+    seclabel u:r:su:s0
+    disabled
+    oneshot

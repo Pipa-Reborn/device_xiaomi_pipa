@@ -30,6 +30,13 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     libpiex_shim
 
+# Debugging
+ifeq ($(TARGET_BUILD_VARIANT),eng)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/debug/bootlog.sh:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/bootlog.sh \
+    $(LOCAL_PATH)/debug/init.bootlog.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.bootlog.rc
+endif
+
 # Display
 PRODUCT_VENDOR_PROPERTIES += \
     debug.graphics.game_default_frame_rate.disabled=1 \
